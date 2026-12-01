@@ -1,5 +1,19 @@
 require "test_helper"
 
+# Chrome 158부터 Storage.clearDataForOrigin이 와일드카드 origin을 거부하므로 테스트 서버 origin으로 대체
+module ChromeStorageClearWithoutWildcardOrigin
+  WILDCARD_ORIGIN = "*"
+
+  def execute_cdp(command, **params)
+    return super unless command == "Storage.clearDataForOrigin" && params[:origin] == WILDCARD_ORIGIN
+
+    super("Network.clearBrowserCookies")
+    server_url = Capybara.current_session.server&.base_url
+    super(command, **params, origin: server_url) if server_url
+  end
+end
+Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeStorageClearWithoutWildcardOrigin)
+
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   DESKTOP_VIEWPORT = [ 1440, 1000 ].freeze
   MOBILE_VIEWPORT = [ 390, 844 ].freeze
