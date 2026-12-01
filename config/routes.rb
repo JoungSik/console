@@ -14,7 +14,7 @@ Rails.application.routes.draw do
 
   resources :notices, only: :show
   resource :session, only: %i[new create destroy]
-  resource :registration, only: %i[new create] do
+  resource :registration, only: [] do
     get :verify_pending, on: :collection
     get :verify, on: :collection
   end

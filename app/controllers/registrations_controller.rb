@@ -1,33 +1,6 @@
 class RegistrationsController < ApplicationController
   allow_unauthenticated_access
   layout "blank"
-  rate_limit to: 5, within: 3.minutes, only: :create,
-    with: -> { redirect_to new_registration_url, status: :see_other, alert: t("messages.errors.rate_limit_exceeded") }
-
-  def new
-    @user = User.new
-  end
-
-  def create
-    @user = User.new(registration_params)
-
-    unless params[:terms_agreed] == "1"
-      flash.now[:alert] = t("messages.errors.terms_must_be_agreed")
-      return render :new, status: :unprocessable_entity
-    end
-
-    unless params[:privacy_agreed] == "1"
-      flash.now[:alert] = t("messages.errors.privacy_must_be_agreed")
-      return render :new, status: :unprocessable_entity
-    end
-
-    @user.save!
-
-    RegistrationsMailer.verify(@user).deliver_later
-    redirect_to verify_pending_registration_path, status: :see_other
-  rescue ActiveRecord::RecordInvalid
-    render :new, status: :unprocessable_entity
-  end
 
   def verify_pending
   end
@@ -47,11 +20,5 @@ class RegistrationsController < ApplicationController
     else
       redirect_to new_session_path, alert: t("messages.errors.email_verification_link_invalid")
     end
-  end
-
-  private
-
-  def registration_params
-    params.require(:user).permit(:name, :email_address, :password, :password_confirmation)
   end
 end

@@ -1,102 +1,23 @@
 require "test_helper"
 
 class RegistrationsTest < ActionDispatch::IntegrationTest
-  test "회원가입 페이지에 접근할 수 있다" do
-    get new_registration_url
-    assert_response :success
-  end
+  test "회원가입 경로는 제공하지 않는다" do
+    get "/registration/new"
+    assert_response :not_found
 
-  test "유효한 정보로 가입하면 verify_pending으로 리다이렉트되고 이메일이 발송된다" do
-    assert_difference "User.count", 1 do
-      assert_enqueued_emails 1 do
-        post registration_url, params: {
-          user: {
-            name: "신규사용자",
-            email_address: "new@example.com",
-            password: "password1",
-            password_confirmation: "password1",
-            admin: true
-          },
-          terms_agreed: "1",
-          privacy_agreed: "1"
-        }
-      end
-    end
-
-    assert_redirected_to verify_pending_registration_path
-    assert_not User.find_by!(email_address: "new@example.com").admin?
-  end
-
-  test "약관 미동의 시 가입에 실패한다" do
-    post registration_url, params: {
-      user: {
-        name: "신규사용자",
-        email_address: "new@example.com",
-        password: "password1",
-        password_confirmation: "password1"
+    assert_no_difference "User.count" do
+      post "/registration", params: {
+        user: {
+          name: "신규사용자",
+          email_address: "new@example.com",
+          password: "password1",
+          password_confirmation: "password1"
+        },
+        terms_agreed: "1",
+        privacy_agreed: "1"
       }
-    }
-
-    assert_response :unprocessable_entity
-  end
-
-  test "개인정보처리방침 미동의 시 가입에 실패한다" do
-    post registration_url, params: {
-      user: {
-        name: "신규사용자",
-        email_address: "new@example.com",
-        password: "password1",
-        password_confirmation: "password1"
-      },
-      terms_agreed: "1"
-    }
-
-    assert_response :unprocessable_entity
-  end
-
-  test "비밀번호 강도 부족 시 가입에 실패한다" do
-    post registration_url, params: {
-      user: {
-        name: "신규사용자",
-        email_address: "new@example.com",
-        password: "weak",
-        password_confirmation: "weak"
-      },
-      terms_agreed: "1",
-      privacy_agreed: "1"
-    }
-
-    assert_response :unprocessable_entity
-  end
-
-  test "숫자 없는 비밀번호로 가입에 실패한다" do
-    post registration_url, params: {
-      user: {
-        name: "신규사용자",
-        email_address: "new@example.com",
-        password: "password",
-        password_confirmation: "password"
-      },
-      terms_agreed: "1",
-      privacy_agreed: "1"
-    }
-
-    assert_response :unprocessable_entity
-  end
-
-  test "중복 이메일로 가입에 실패한다" do
-    post registration_url, params: {
-      user: {
-        name: "중복사용자",
-        email_address: users(:test_user).email_address,
-        password: "password1",
-        password_confirmation: "password1"
-      },
-      terms_agreed: "1",
-      privacy_agreed: "1"
-    }
-
-    assert_response :unprocessable_entity
+    end
+    assert_response :not_found
   end
 
   test "유효 토큰으로 이메일 인증하면 자동 로그인된다" do
@@ -145,23 +66,6 @@ class RegistrationsTest < ActionDispatch::IntegrationTest
     end
 
     assert_redirected_to verify_pending_registration_path
-  end
-
-  test "회원가입 rate limiting이 동작한다" do
-    6.times do |i|
-      post registration_url, params: {
-        user: {
-          name: "사용자#{i}",
-          email_address: "ratelimit#{i}@example.com",
-          password: "password1",
-          password_confirmation: "password1"
-        },
-        terms_agreed: "1",
-        privacy_agreed: "1"
-      }
-    end
-
-    assert_redirected_to new_registration_url
   end
 
   test "verify_pending 페이지에 접근할 수 있다" do
