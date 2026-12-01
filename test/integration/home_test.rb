@@ -25,11 +25,11 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_select "[data-native-top-flush]"
   end
 
-  test "랜딩 페이지에 기능 소개와 CTA 링크가 있다" do
+  test "랜딩 페이지에 기능 소개와 로그인 링크가 있다" do
     get root_url
     assert_select "h3", "포스트"
     assert_select "h3", "할 일"
-    assert_select "a[href='#{new_registration_path}']"
+    assert_select "a[href='/registration/new']", count: 0
     assert_select "a[href='#{new_session_path}']"
   end
 

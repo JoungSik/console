@@ -16,37 +16,27 @@ class HomeSystemTest < ApplicationSystemTestCase
     assert_text "포스트와 할 일을 한곳에서"
   end
 
-  test "랜딩 페이지에서 시작하기를 클릭하면 회원가입 페이지로 이동한다" do
-    visit root_url
-    click_link "시작하기"
-    assert_current_path new_registration_path
-  end
-
   test "랜딩 페이지에서 로그인을 클릭하면 로그인 페이지로 이동한다" do
     visit root_url
     click_link "로그인"
     assert_current_path new_session_path
   end
 
-  test "랜딩 페이지의 주요 버튼은 같은 너비로 화면 중앙에 배치된다" do
+  test "랜딩 페이지의 로그인 버튼은 화면 중앙에 배치된다" do
     visit root_url
 
     layout = page.evaluate_script(<<~JS)
       (() => {
         const hero = document.querySelector("section");
-        const registration = hero.querySelector("a[href='#{new_registration_path}']").getBoundingClientRect();
         const session = hero.querySelector("a[href='#{new_session_path}']").getBoundingClientRect();
 
         return {
-          registrationWidth: registration.width,
-          sessionWidth: session.width,
-          actionsCenter: (registration.left + session.right) / 2,
+          actionsCenter: (session.left + session.right) / 2,
           viewportCenter: document.documentElement.clientWidth / 2
         };
       })()
     JS
 
-    assert_in_delta layout["registrationWidth"], layout["sessionWidth"], 1
     assert_in_delta layout["viewportCenter"], layout["actionsCenter"], 1
   end
 

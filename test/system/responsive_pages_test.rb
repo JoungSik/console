@@ -15,7 +15,6 @@ class ResponsivePagesTest < ApplicationSystemTestCase
     public_pages = [
       [ root_url, "a" ],
       [ new_session_url, "form" ],
-      [ new_registration_url, "form" ],
       [ verify_pending_registration_url, "main" ],
       [ new_password_url, "form" ],
       [ edit_password_url(@user.password_reset_token), "form" ],

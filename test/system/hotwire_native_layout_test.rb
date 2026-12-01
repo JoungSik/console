@@ -15,7 +15,6 @@ class HotwireNativeLayoutTest < ApplicationSystemTestCase
       user = users(:test_user)
       compact_page_paths = [
         new_session_url,
-        new_registration_url,
         verify_pending_registration_url,
         new_password_url,
         edit_password_url(user.password_reset_token)

@@ -5,31 +5,6 @@ class PublicFlowsTest < ApplicationSystemTestCase
     @user = users(:test_user)
   end
 
-  test "회원가입 검증 오류와 약관 동의 후 가입 완료를 확인한다" do
-    visit new_registration_url
-    fill_in "user[name]", with: "신규 사용자"
-    fill_in "user[email_address]", with: "invalid-signup@example.com"
-    fill_in "user[password]", with: "weak"
-    fill_in "user[password_confirmation]", with: "weak"
-    check "terms_agreed"
-    check "privacy_agreed"
-    click_button I18n.t("forms.buttons.sign_up")
-
-    assert_text "너무 짧습니다"
-    assert_field "user[email_address]", with: "invalid-signup@example.com"
-    assert_checked_field "terms_agreed"
-    assert_checked_field "privacy_agreed"
-
-    fill_in "user[email_address]", with: "system-signup@example.com"
-    fill_in "user[password]", with: "password1"
-    fill_in "user[password_confirmation]", with: "password1"
-    click_button I18n.t("forms.buttons.sign_up")
-
-    assert_current_path verify_pending_registration_path
-    assert_text I18n.t("registrations.verify_pending.title")
-    assert User.exists?(email_address: "system-signup@example.com")
-  end
-
   test "비밀번호 재설정 요청과 오류와 완료를 확인한다" do
     visit new_password_url
     fill_in "email_address", with: @user.email_address
