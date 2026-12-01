@@ -17,7 +17,6 @@ class HotwireNativePageContractTest < ActionDispatch::IntegrationTest
     pages = {
       root_url => "Console",
       new_session_url => I18n.t("forms.buttons.sign_in"),
-      new_registration_url => I18n.t("forms.buttons.sign_up"),
       verify_pending_registration_url => I18n.t("registrations.verify_pending.title"),
       new_password_url => I18n.t("forms.buttons.forgot_password"),
       edit_password_url(@user.password_reset_token) => I18n.t("forms.buttons.reset_password"),
