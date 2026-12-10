@@ -8,7 +8,7 @@ module Todo
       lists = Todo::List.by_user(user_id).active
       items = Todo::Item.where(list: lists)
 
-      @incomplete_count = items.incomplete.count
+      @incomplete_count = items.incomplete.not_upcoming.count
       @overdue_count = items.overdue.count
       @today_items = items.incomplete
         .where("due_date <= ?", Date.current)
