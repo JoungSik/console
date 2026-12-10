@@ -19,6 +19,7 @@ module Todo
     scope :completed, -> { where(completed: true) }
     scope :incomplete, -> { where(completed: false) }
     scope :overdue, -> { incomplete.where("due_date < ?", Date.current) }
+    scope :not_upcoming, -> { where(due_date: nil).or(where(due_date: ..Date.current)) }
 
 
     def completed?

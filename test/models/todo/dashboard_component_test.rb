@@ -32,6 +32,17 @@ class Todo::DashboardComponentTest < ActiveSupport::TestCase
     assert_equal 1, @component.overdue_count
   end
 
+  test "미완료 개수에서 마감일이 아직 도래하지 않은 항목은 제외한다" do
+    list = Todo::List.create!(title: "테스트", user_id: @user.id)
+    list.items.create!(title: "기한 없음", completed: false)
+    list.items.create!(title: "오늘 마감", completed: false, due_date: Date.current)
+    list.items.create!(title: "미래 마감", completed: false, due_date: Date.current + 1.day)
+
+    @component.load_data
+
+    assert_equal 2, @component.incomplete_count
+  end
+
   test "데이터가 없을 때 0을 반환한다" do
     @component.load_data
 
